@@ -1,0 +1,136 @@
+# Example FluidNC config for MKS DLC32 v2.1 (diode laser, X/Y, limit switches at X min and Y min).
+# Tested with FluidNC v4.0.3 (esp32-wifi). CHANGE to your machine:
+#   max_travel_mm  - your working area (X width, Y depth). Set the same size in the pult: panel "Настройки".
+#   steps_per_mm   - 80 = 1.8° motor, 1/16 microstep, GT2 belt, 20-tooth pulley. Check yours (measure 200 mm move).
+#   direction_pin  - add/remove ":low" if an axis moves the wrong way.
+# Upload as "config.yaml" to the board flash (WebUI -> flash files) and restart the board.
+board: MKS-DLC32 V2.1
+name: Laser
+
+kinematics:
+  Cartesian:
+
+stepping:
+  engine: I2S_STATIC
+  idle_ms: 255
+  pulse_us: 4
+  dir_delay_us: 1
+  disable_delay_us: 0
+
+axes:
+  shared_stepper_disable_pin: I2SO.0
+  x:
+    steps_per_mm: 80
+    max_rate_mm_per_min: 3000
+    acceleration_mm_per_sec2: 300
+    max_travel_mm: 300
+    soft_limits: false
+    homing:
+      cycle: 1
+      positive_direction: false
+      feed_mm_per_min: 300.000
+      seek_mm_per_min: 1000.000
+      settle_ms: 250
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      limit_neg_pin: gpio.36:low
+      hard_limits: true
+      pulloff_mm: 1.000
+      stepstick:
+        step_pin: I2SO.1
+        direction_pin: I2SO.2:low
+
+  y:
+    steps_per_mm: 80
+    max_rate_mm_per_min: 3000
+    acceleration_mm_per_sec2: 300
+    max_travel_mm: 400
+    soft_limits: false
+    homing:
+      cycle: 1
+      positive_direction: false
+      feed_mm_per_min: 300.000
+      seek_mm_per_min: 1000.000
+      settle_ms: 250
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      limit_neg_pin: gpio.35:low
+      hard_limits: true
+      pulloff_mm: 1.000
+      stepstick:
+        step_pin: I2SO.5
+        direction_pin: I2SO.6:high
+
+  z:
+    steps_per_mm: 80
+    max_rate_mm_per_min: 5000.000
+    acceleration_mm_per_sec2: 500.000
+    max_travel_mm: 80.000
+    soft_limits: true
+    motor0:
+      limit_neg_pin: NO_PIN
+      hard_limits: false
+      pulloff_mm: 1.000
+      stepstick:
+        step_pin: I2SO.3
+        direction_pin: I2SO.4
+
+i2so:
+  bck_pin: gpio.16
+  data_pin: gpio.21
+  ws_pin: gpio.17
+
+spi:
+  miso_pin: gpio.12
+  mosi_pin: gpio.13
+  sck_pin: gpio.14
+
+sdcard:
+  cs_pin: gpio.15
+  card_detect_pin: NO_PIN
+
+control:
+  safety_door_pin: NO_PIN
+  reset_pin: NO_PIN
+  feed_hold_pin: NO_PIN
+  cycle_start_pin: NO_PIN
+  macro0_pin: NO_PIN
+  macro1_pin: NO_PIN
+  macro2_pin: NO_PIN
+  macro3_pin: NO_PIN
+
+macros:
+  startup_line0:
+  startup_line1:
+  macro0:
+  macro1:
+  macro2:
+  macro3:
+
+coolant:
+  flood_pin: NO_PIN
+  mist_pin: NO_PIN
+  delay_ms: 0
+
+Laser:
+  pwm_hz: 5000
+  output_pin: gpio.32
+  disable_with_s0: false
+  s0_with_disable: false
+  tool_num: 0
+  speed_map: 0=0.000% 1000=100.000%
+
+user_outputs:
+  analog0_pin: NO_PIN
+  analog1_pin: NO_PIN
+  analog2_pin: NO_PIN
+  analog3_pin: NO_PIN
+  digital0_pin: I2SO.7
+  digital1_pin: NO_PIN
+  digital2_pin: NO_PIN
+  digital3_pin: NO_PIN
+
+start:
+  must_home: false
