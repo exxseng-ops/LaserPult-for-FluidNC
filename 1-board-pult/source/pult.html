@@ -88,6 +88,8 @@ section[data-id="view"]{padding:8px 10px}
 .place{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
 .lbl{font-size:14px;color:var(--muted);margin-bottom:4px}
 #anchors{gap:6px}#anchors button{min-height:56px;font-size:26px;padding:2px;font-weight:700}
+#alignbed{gap:6px}#alignbed button{min-height:50px;font-size:24px;padding:2px;font-weight:700}
+#alignpick.on{background:var(--green);border-color:var(--green);color:#fff}#alignmg{padding:8px}
 .pplace{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 .pbtns{gap:6px}.pbtns button{min-height:38px;padding:3px 6px;font-size:13px;font-weight:600;line-height:1.15;border-radius:999px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 #goanchor{background:#e6f4ea;border-color:#9fd1ae;color:#135c2b}#drawtolaser{background:#e7eefb;border-color:#a9bfe8;color:#1d3f86}
@@ -95,6 +97,12 @@ section[data-id="view"]{padding:8px 10px}
 #anchorpos{margin-top:6px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .firebtn.on{background:#ff5a1f;border-color:#ff5a1f}
 #files .row:not(.cur) .run{display:none}
+#files{max-height:364px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;padding:0 8px}
+#files .row{padding:3px 0}#files .row button{min-height:38px;padding:4px 10px}#files .name{font-size:14px}
+#files .row.cur .name{font-size:18px;font-weight:800}#files .row .run{min-height:40px}
+#filelock.on{background:var(--amber);border-color:var(--amber);color:#000;font-weight:700}#filelock.pending{outline:3px solid #d42020}
+.strow{display:flex;gap:8px;align-items:center;margin:4px 0 8px}.strow input{flex:1;height:36px}.strow button{min-width:48px;min-height:44px;font-size:20px;font-weight:700}
+#runbtn small{display:block;font-size:12px;font-weight:600;opacity:.85}
 .rotrow{margin-top:10px}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.rotrow button{min-height:44px;padding:4px;font-size:15px}
 #rotrange{width:100%;margin-top:8px;height:32px;accent-color:var(--blue)}
 section > h2{cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none}
@@ -149,7 +157,8 @@ body.moving .bar [data-color]{display:none}
 .lpunits{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:var(--muted);flex-wrap:wrap}
 .lpunits button{min-height:38px;padding:4px 10px;font-size:14px}#lpreset{margin-left:auto}
 .lprow{border-top:1px solid var(--line);padding:8px 0 6px;margin-top:6px}
-.lprow.offl{opacity:.45}
+.lprow.offl .lpctl,.lprow.offl .lphead b,.lprow.offl .lpfile{opacity:.45}.lprow.offl .lphead b{text-decoration:line-through}
+.lphead .lon{width:28px;height:28px;margin:0;accent-color:var(--green);flex:none}.lphead .lmv{min-width:40px;padding:2px}
 .lphead{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
 .lphead b{color:var(--ink);font-size:15px}.lphead .lpfile{flex:1;min-width:0}
 .lphead button{min-height:36px;padding:2px 10px;font-size:15px}
@@ -280,6 +289,36 @@ table.mt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     <p class="hint" id="offinfo"></p>
   </section>
 
+  <section data-id="align">
+    <div class="bar"><span>Выравнивание</span><button data-mv="-1">▲</button><button data-mv="1">▼</button><button data-hide>Скрыть</button></div>
+    <h2>Выравнивание</h2>
+    <div class="place pplace" style="margin-top:0">
+      <div>
+        <div class="lbl">По столу</div>
+        <div class="grid g3" id="alignbed">
+          <button data-t="tl" aria-label="В левый верхний угол стола">↖</button><button data-t="tc" aria-label="К середине верхнего края стола">↑</button><button data-t="tr" aria-label="В правый верхний угол стола">↗</button>
+          <button data-t="ml" aria-label="К середине левого края стола">←</button><button data-t="mc" aria-label="В центр стола">●</button><button data-t="mr" aria-label="К середине правого края стола">→</button>
+          <button data-t="bl" aria-label="В левый нижний угол стола">↙</button><button data-t="bc" aria-label="К середине нижнего края стола">↓</button><button data-t="br" aria-label="В правый нижний угол стола">↘</button>
+        </div>
+      </div>
+      <div class="grid pbtns" style="align-content:start">
+        <label class="fld" style="font-size:13px">Отступ от края, мм<input id="alignmg" type="number" inputmode="decimal" step="1" min="0" value="0"></label>
+        <button id="alignundo" data-k="alignundo">↶ Отменить</button>
+      </div>
+    </div>
+    <div class="lbl" style="margin-top:12px;font-weight:700">Контуры между собой</div>
+    <div class="grid g2 pbtns">
+      <button id="alignpick" data-k="alignpick" aria-pressed="false">👆 Выбрать контуры</button>
+      <button id="alignclr" data-k="alignclr">✖ Снять выбор</button>
+    </div>
+    <div class="grid g4 pbtns" id="alignrel" style="margin-top:6px">
+      <button data-al="l">⇤ Левый край</button><button data-al="r">⇥ Правый край</button><button data-al="t">⤒ Верх</button><button data-al="b">⤓ Низ</button>
+      <button data-al="cx">┆ Центры в столбик</button><button data-al="cy">┄ Центры в строку</button><button data-al="c" style="grid-column:span 2">◎ Центр в центр</button>
+    </div>
+    <div class="grid pbtns" style="margin-top:6px"><button id="alignorig" data-k="alignorig">↺ Контуры - как в файле</button></div>
+    <p class="hint" id="aligninfo"></p>
+  </section>
+
   <section data-id="park">
     <div class="bar"><span>После реза</span><button data-mv="-1">▲</button><button data-mv="1">▼</button><button data-hide>Скрыть</button></div>
     <h2>После реза голова едет</h2>
@@ -300,8 +339,21 @@ table.mt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
       <button id="pause" data-k="pause" class="amber big">⏸ Пауза</button>
       <button id="resume" data-k="resume" class="green big">▶ Продолжить</button>
     </div>
+    <button id="runbtn" data-k="runbtn" class="blue big" style="margin-top:8px;width:100%">▶ Запустить файл<small id="runname">файл не выбран</small></button>
+    <div class="lbl" style="margin:10px 0 4px">Сигнал, когда рез закончился:</div>
+    <div class="grid g2" id="beeprow" data-k="beeprow">
+      <label class="chk" style="font-size:16px"><input type="checkbox" id="beepon" style="width:26px;height:26px">🔔 На лазере</label>
+      <label class="chk" style="font-size:16px"><input type="checkbox" id="beepph" style="width:26px;height:26px">📱 На телефоне</label>
+    </div>
     <div id="progress"><div id="bar"></div></div>
     <div id="jobline"></div>
+    <div id="startbox" data-k="startbox">
+      <button id="sttoggle" aria-expanded="false" style="width:100%;margin-top:10px">⏭ Начать с места: <b id="stval">с начала</b> <span id="starrow">▾</span></button>
+      <div id="stbody" hidden style="margin-top:8px">
+        <div class="strow"><button id="stminus" aria-label="Чуть раньше">−</button><input type="range" id="strange" min="0" max="1000" step="1" value="0" aria-label="Место начала реза"><button id="stplus" aria-label="Чуть позже">+</button></div>
+        <div class="grid g2"><button id="streset">↺ С начала</button><button id="stlast">⟲ Где остановился</button></div>
+      </div>
+    </div>
     <p class="hint" data-k="resethint">При опасности - кнопка Reset на станке или выключатель питания.</p>
   </section>
 
@@ -336,9 +388,8 @@ table.mt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     <div id="files"><div class="hint">Загрузка…</div></div>
     <div class="grid g2" style="margin-top:8px">
       <button id="refresh" data-k="refresh">🔄 Обновить</button>
-      <button id="upload" data-k="upload" class="green">⬆ Загрузить файл</button>
+      <button id="filelock" data-k="filelock" aria-pressed="false">🔓 Закрепить файл</button>
     </div>
-    <input type="file" id="fileinput" accept=".gcode,.gc,.nc,.ngc,.gco,.txt" hidden>
     <p class="hint" id="uploadhint"></p>
     <div id="cutset" data-k="cutset">
       <div class="lbl" id="cuttitle" style="font-weight:700;color:var(--ink)">Настройки реза (для ▶ Пуск)</div>
@@ -480,7 +531,7 @@ function fmtTime(s){ s = Math.round(s); const h = Math.floor(s / 3600), m = Math
 
 /* ---------- раскладка (порядок, скрытые блоки и кнопки) ---------- */
 const LKEY = "pultLayout1";
-const DEFAULT = {v:2, order:["view","rot","copies","place","park","control","jog","meas","files","fire","set","term"], hidden:[], off:[], collapsed:["set","term"]};
+const DEFAULT = {v:2, order:["view","rot","copies","place","align","park","control","jog","meas","files","fire","set","term"], hidden:[], off:[], collapsed:["set","term"]};
 function loadLayout(){
   let saved = null; try { saved = JSON.parse(localStorage.getItem(LKEY)); } catch(e){}
   const l = Object.assign({}, DEFAULT, saved || {}); l.v = saved ? (saved.v || 1) : DEFAULT.v;
@@ -685,14 +736,27 @@ function parseStatus(s){
   if (sd && state === "Run") trackCut(sd.slice(sd.indexOf(",") + 1));
   followHead(); drawHead(); measLive();
   if (sd) { const pct = parseFloat(sd); jobFile = sd.slice(sd.indexOf(",") + 1);
-    if (!jobT0) jobT0 = Date.now();
+    if (!jobT0) jobT0 = Date.now(); if (!isNaN(pct)) jobPct = pct;
     const el = (Date.now() - jobT0) / 1000;                        // время считает телефон, плата не нагружается
     const left = pct >= 3 ? el * (100 - pct) / pct : jobEst ? Math.max(0, jobEst - el) : null;
     $("#progress").style.display = "block"; $("#bar").style.width = pct + "%";
     $("#jobline").textContent = jobFile + " - " + pct.toFixed(1) + " %  ·  прошло " + fmtTime(el) + (left != null ? "  ·  осталось ≈ " + fmtTime(left) : ""); }
   else if (jobFile && state === "Idle") { $("#bar").style.width = "100%";
     $("#jobline").textContent = jobFile + " - готово" + (jobT0 ? " за " + fmtTime((Date.now() - jobT0) / 1000) : "");
+    if (jobPct >= 99) jobDone(jobFile.replace(/^.*\//, "")); jobPct = 0;
     jobFile = ""; jobT0 = 0; jobEst = 0; setTimeout(() => { if (!jobFile) $("#progress").style.display = "none"; }, 8000); }
+}
+/* сигнал в конце реза: пищалка станка (M62/M63 P0) + звук и вибрация телефона + окно */
+var startedHere = false, jobPct = 0, beepOn = true, beepPh = true; try { beepOn = localStorage.getItem("pultBeep") !== "0"; beepPh = localStorage.getItem("pultBeepPhone") !== "0"; } catch(e) {}
+function jobDone(name){
+  if (Date.now() - (jobDone.t || 0) < 15000) return; jobDone.t = Date.now();          // один раз на рез
+  const mine = startedHere; startedHere = false;
+  if (beepOn && mine) ["M62 P0", "G4 P0.4", "M63 P0", "G4 P0.25", "M62 P0", "G4 P0.4", "M63 P0", "G4 P0.25", "M62 P0", "G4 P0.4", "M63 P0"].forEach(send);   // три писка станком
+  if (!beepPh) return;
+  try { navigator.vibrate && navigator.vibrate([400, 250, 400, 250, 400]); } catch(e) {}
+  try { const A = window.AudioContext || window.webkitAudioContext, ac = new A();
+    [0, 0.65, 1.3].forEach(t => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 1500; g.gain.value = 0.25; o.connect(g); g.connect(ac.destination);
+      o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.4); }); } catch(e) {}
 }
 function showState(st){
   state = st; const el = $("#state");
@@ -706,8 +770,9 @@ function showState(st){
 var running = false;
 function runLock(on){
   if (!on && !running) return; const first = on && !running; running = on; document.body.classList.toggle("running", on);
+  $$("#runbtn, #startbox button, #startbox input").forEach(el => el.disabled = on);
   if (on) {
-    if (first) { drawLock = true; drawLockUi(); if (goHere) { goHere = false; goM = null; goHereUi(); } if (pickPark) { pickPark = false; parkInfo(); }
+    if (first) { drawLock = true; drawLockUi(); if (goHere) { goHere = false; goM = null; goHereUi(); } if (pickPark) { pickPark = false; parkInfo(); } if (alignPick) setAlignPick(false);
     if (fdrag && fdrag.moved) { $("#offx").value = rnd(fdrag.o.x); $("#offy").value = rnd(fdrag.o.y); renderBase(); } fdrag = null; }
     $$('#main section:not([data-id="control"]) :is(button, input, select, textarea)').forEach(el => {
       if (el.closest("#lpbox") || el.closest(".lpunits")) return;
@@ -814,17 +879,25 @@ async function listFiles(){
     const j = await getList(cwd); box.innerHTML = "";
     if (cwd !== "/") box.appendChild(row("⬅ Назад", "", [], () => { cwd = cwd.replace(/\/[^/]+\/?$/, "") || "/"; listFiles(); }));
     const items = (j.files || []).filter(f => f.name !== "System Volume Information" && !f.name.startsWith("."));
-    items.sort((a, b) => (b.size === "-1") - (a.size === "-1") || a.name.localeCompare(b.name));
+    items.forEach((f, i) => f._i = i);                                   // порядок платы = порядок записи на флешку
+    let seen = null; try { seen = JSON.parse(localStorage.getItem("pultSeen")); } catch(_) {}
+    const fresh = !seen, now = Date.now(); seen = seen || {};            // когда файл появился: новые - вверху (плата дату не отдаёт)
+    const names = new Set(items.map(f => cwd + "|" + f.name));
+    Object.keys(seen).forEach(k => { if (k.startsWith(cwd + "|") && !names.has(k)) delete seen[k]; });
+    items.forEach(f => { const k = cwd + "|" + f.name, o = seen[k]; if (!o || o.z !== f.size) seen[k] = {t: fresh ? 0 : now, z: f.size}; });
+    try { localStorage.setItem("pultSeen", JSON.stringify(seen)); } catch(_) {}
+    const tOf = f => (seen[cwd + "|" + f.name] || {}).t || 0;
+    items.sort((a, b) => (b.size === "-1") - (a.size === "-1") || tOf(b) - tOf(a) || b._i - a._i);
     for (const f of items) {
       if (f.size === "-1") { box.appendChild(row("📁 " + f.name, "", [], () => { cwd = cwd.replace(/\/?$/, "/") + f.name; listFiles(); })); continue; }
       const full = cwd.replace(/\/?$/, "/") + f.name, btns = [], isG = GCODE.test(f.name) && !/^zamer_/i.test(f.name);   // замеры - не G-код, без «Пуск»
       if (isG) btns.push(btn("▶ Пуск", "green run", () => runFile(full)));
       btns.push(btn("🗑", "", () => ask("Удалить файл «" + f.name + "»?", () => delFile(f.name))));
-      const r = row("📄 " + f.name, fmtSize(f.size), btns, isG ? () => loadPreview(full) : null);
+      const r = row("📄 " + f.name, fmtSize(f.size), btns, isG ? () => pickFile(full) : null);
       if (full === view.file) r.classList.add("cur");
       box.appendChild(r);
     }
-    if (!items.length) box.insertAdjacentHTML("beforeend", '<div class="hint">Пусто. Загрузите файл кнопкой ниже.</div>');
+    if (!items.length) box.insertAdjacentHTML("beforeend", '<div class="hint">Пусто.</div>');
     $("#uploadhint").textContent = "Флешка: занято " + j.used + " из " + j.total; showState(state);
   } catch(e) { box.innerHTML = '<div class="hint warn">Не удалось прочитать флешку (во время резки список может не обновляться).</div>'; }
 }
@@ -843,38 +916,47 @@ function runFile(full){
   const mine = view.file === full, lo = mine && layersOff(), rot = mine ? view.rot : 0, pk = park === "center" || park === "stay" || (park === "point" && parkPt) ? park : "";
   const cn = mine && view.one && view.one.box ? arr.nx * arr.ny : 1;
   const mo = mine ? getOff() : {x: 0, y: 0}, mv = Math.abs(mo.x) > 0.001 || Math.abs(mo.y) > 0.001;   // рисунок передвинут пальцем - копия со сдвигом
-  const cc = cutCfg(), ca = mine && cutActive(), lps = mine ? lpSummary() : "";
+  const cc = cutCfg(), ca = mine && cutActive(), lps = mine ? lpSummary() : "", om = mine && objMoved();
+  const sf = mine && startF > 0 && view.data && view.data.cut.length ? startF : 0, s0 = sf ? startSeg() : 0;
   if (lo && !view.layers.some(l => l.on)) { alertBox("Все слои выключены - нечего резать. Включите галочкой нужный слой под полем."); return; }
-  const extra = [lo ? "слои: " + view.layers.filter(l => l.on).map(l => l.name).join(", ") : "", lps ? "скорость/мощность - " + lps : "", ca && cc.k > 0 ? "отступ на луч " + cc.k + " мм" : "",
+  const extra = [sf ? "НАЧАТЬ С " + (sf * 100).toFixed(1) + " % (≈ " + Math.round(cumLen(view.data)[s0]) + " мм реза пропустить)" : "", om ? "контуры выровнены" : "", lo ? "слои: " + view.layers.filter(l => l.on).map(l => l.name).join(", ") : "", lps ? "скорость/мощность - " + lps : "", ca && cc.k > 0 ? "отступ на луч " + cc.k + " мм" : "",
     rot ? "поворот " + rot + "°" : "", cn > 1 ? "копий " + arr.nx + "×" + arr.ny : "", mv ? "сдвиг X" + rnd(mo.x) + " Y" + rnd(mo.y) + " мм" : "", pk ? "после реза - " + (pk === "center" ? "в центр стола" : pk === "stay" ? "остаться" : "в точку X" + parkPt.x.toFixed(0) + " Y" + parkPt.y.toFixed(0)) : ""].filter(Boolean).join(", ");
-  ask("Запустить «" + full + "»" + (extra ? " (" + extra + ")" : "") + "?" + (mine && view.data && view.data.sec ? "\nВремя ≈ " + fmtTime(view.data.sec) : "") + "\n\n• Хоминг сделан?\n• Материал лежит, фокус выставлен?\n• Очки, рядом Reset?", async () => {
+  ask("Запустить «" + full + "»" + (extra ? " (" + extra + ")" : "") + "?" + (mine && view.data && view.data.sec ? "\nВремя ≈ " + fmtTime(view.data.sec * (1 - sf)) : "") + "\n\n• Хоминг сделан?\n• Материал лежит, фокус выставлен?\n• Очки, рядом Reset?", async () => {
     let target = full;
-    if (rot || pk || cn > 1 || ca || lo || mv) {                           // станок сам не умеет - пишем изменённую копию на флешку
+    if (rot || pk || cn > 1 || ca || lo || mv || om || sf) {                           // станок сам не умеет - пишем изменённую копию на флешку
       const dir = full.replace(/[^/]*$/, ""), base0 = full.slice(dir.length).replace(/\.[^.]*$/, "").replace(/_[cst]$/, "").replace(/_pult$/, "");
       const name = base0 + "_pult.gcode", nameOld = base0 + (lo ? "_L" + view.layers.filter(l => l.on).map(l => l.name.replace(/[^A-Za-z0-9]/g, "")).join("") : "") + (lps ? lpSuffix() : "") + (ca && cc.k > 0 ? "_k" + Math.round(cc.k * 100) : "") + (rot ? "_r" + rot : "") + (cn > 1 ? "_" + arr.nx + "x" + arr.ny : "") + (mv ? "_m" : "") + (pk ? "_" + (pk === "point" ? "t" : pk[0]) : "") + ".gcode";
-      target = dir + name;
+      const cdir = "/pult/";                                // копии пульта - в папку /pult в корне флешки (не рядом с файлами в /laser)
+      target = cdir + name;
       let txt;
       try { txt = view.file === full ? view.text : DEMO ? demo.text(full) : await (await fetch("/sd" + encodeURI(full))).text(); }
       catch(e) { alertBox("Не удалось прочитать файл с флешки."); return; }
+      const txt0 = txt;
+      if (om) txt = objMoveGcode(txt);                    // контуры, выровненные между собой
       if (lo) txt = layerText(txt);                       // выключенные слои - убрать (до всего остального)
       if (ca) txt = prepText(txt);                       // скорость, мощность, отступ на луч - до поворота и копий
       if (rot) txt = rotateGcode(txt, rot, view.pivot.x, view.pivot.y);
       if (cn > 1) { const b = view.fullBox || view.one.box; txt = arrayGcode(txt, arr.nx, arr.ny, b.maxx - b.minx + arr.gap, b.maxy - b.miny + arr.gap); }
       if (mv) txt = moveGcode(txt, mo.x, mo.y);
       txt = parkGcode(txt, pk);
-      try {
-        if (DEMO) { demo.add(dir.replace(/\/$/, "") || "/", name, txt.length); demo.texts[target] = txt; }
+      if (sf) { const t2 = startGcode(txt, sf); if (!t2) { alertBox("Не удалось найти место начала в файле."); return; } txt = t2; }
+      if (txt === txt0) target = full;                    // ничего не поменялось - режем сам файл, без копии
+      else try {
+        if (DEMO) { if (!(demo.fs["/"] || []).some(f => f.name === "pult")) demo.add("/", "pult", -1);
+          demo.add(cdir.replace(/\/$/, ""), name, txt.length); demo.texts[target] = txt; }
         else { const fd = new FormData(), blob = new Blob([txt], {type: "text/plain"});
           const rel = target.replace(/^\/+/, "");             // FluidNC: путь БЕЗ «/» в начале (с «/» - Upload failed, одно имя - в корень)
-          fd.append("path", dir.replace(/\/$/, "") || "/"); fd.append(rel + "S", blob.size); fd.append("myfiles", blob, rel);
+          try { await fetch("/sd" + encodeURI(cdir.replace(/\/$/, "")), {method: "MKCOL"}); } catch(_) {}   // папка pult (если уже есть - не страшно)
+          fd.append("path", cdir.replace(/\/$/, "")); fd.append(rel + "S", blob.size); fd.append("myfiles", blob, rel);
           const r = await fetch("/upload", {method: "POST", body: fd}); if (!r.ok) throw new Error(r.status); }
         log("[записана копия " + target + "]");
       } catch(e) { alertBox("Не удалось записать копию файла на флешку."); return; }
     }
-    jobFile = target; jobT0 = Date.now(); jobEst = mine && view.data ? view.data.sec || 0 : 0;
-    runTarget = mine ? target : ""; trk = {i: -1, t: 0};          // на поле - что уже вырезано
+    jobFile = target; jobT0 = Date.now(); jobEst = mine && view.data ? (view.data.sec || 0) * (1 - sf) : 0;
+    runTarget = mine ? target : ""; trk = {i: sf ? s0 - 1 : -1, t: 0};          // пропущенное - сразу как вырезанное
+    if (sf) { startF = 0; updStart(); }          // на поле - что уже вырезано
     runLp = mine && lp.length ? lp.map(o => ({name: o.name, f: o.f, p: o.p})) : null;
-    send("$SD/Run=" + target); setTimeout(listFiles, 1500);
+    startedHere = !(mine && /M62\s*P\s*0/i.test(view.text)); send("$SD/Run=" + target);   // в файле свой писк (LightBurn) - станком не добавляем setTimeout(listFiles, 1500);
   });
 }
 async function delFile(name){
@@ -882,18 +964,6 @@ async function delFile(name){
   listFiles();
 }
 $("#refresh").onclick = listFiles;
-$("#upload").onclick = () => $("#fileinput").click();
-$("#fileinput").onchange = async () => {
-  const f = $("#fileinput").files[0]; if (!f) return;
-  const full = cwd.replace(/\/?$/, "/") + f.name;
-  $("#uploadhint").textContent = "Загружаю " + f.name + "…";
-  try {
-    if (DEMO) { demo.add(cwd, f.name, f.size); $("#uploadhint").textContent = "Загружено (демо): " + f.name; }
-    else { const fd = new FormData(); const rel = full.replace(/^\/+/, ""); fd.append("path", cwd); fd.append(rel + "S", f.size); fd.append("myfiles", f, rel);
-      const r = await fetch("/upload", {method:"POST", body:fd}); $("#uploadhint").textContent = r.ok ? "Загружено: " + f.name : "Ошибка загрузки (" + r.status + ")"; }
-  } catch(e) { $("#uploadhint").textContent = "Ошибка загрузки"; }
-  $("#fileinput").value = ""; listFiles();
-};
 
 /* ---------- диалоги, терминал ---------- */
 function ask(text, yes, keepArea){
@@ -919,8 +989,8 @@ function layerList(text){ const out = [], re = /^[ \t]*;[ \t]*Layer[ \t]+(.+?)[ 
   while ((m = re.exec(text))) if (!out.includes(m[1])) out.push(m[1]); return out; }
 function layersOff(){ return view.layers.length > 1 && view.layers.some((l, i) => !l.on || l.idx !== i); }
 function renderLayers(){
-  const box = $("#layers"); if (!box) return; box.textContent = "";
-  box.hidden = view.layers.length < 2; if (box.hidden) return;
+  const box = $("#layers"); if (box) { box.textContent = ""; box.hidden = true; }      // слои - в «Файлах» → «Настройки реза» (галочка в строке слоя)
+  return;
   const h = document.createElement("div"); h.className = "lbl"; h.style.fontWeight = "700";
   h.textContent = "Слои (цвета LightBurn): режутся только отмеченные, сверху вниз. ▲ ▼ - порядок:"; box.appendChild(h);
   const relayer = () => { if (view.text) { view.raw = rawData(); updRot(); cutInfo(); renderCut(); renderBase(); } };
@@ -1028,9 +1098,10 @@ function parseGcode(text){
       pdx = ux; pdy = uy;
     }
     (isCut ? cut : mv).push(x1, y1, x2, y2); if (DEMO) pts.push(x2, y2, isCut ? 1 : 0);
-    if (isCut) { cutS.push(s); cutL.push(lay); if (s > maxS) { maxS = s; refF = feed; } else if (s === maxS && feed > refF) refF = feed; if (feed > maxF) maxF = feed; grow(x1, y1); grow(x2, y2); tailMv = mv.length; tailPts = pts.length; } };
-  const cutS = [], cutL = []; let lay = "", maxS = 0, maxF = 0, refF = 0;   // refF - скорость самого сильного реза                // мощность каждого отрезка реза - слабые (гравировка, заливка) рисуем бледнее
-  for (let raw of text.split("\n")) {
+    if (isCut) { cutS.push(s); cutL.push(lay); cutN.push(ln); if (s > maxS) { maxS = s; refF = feed; } else if (s === maxS && feed > refF) refF = feed; if (feed > maxF) maxF = feed; grow(x1, y1); grow(x2, y2); tailMv = mv.length; tailPts = pts.length; } };
+  const cutS = [], cutL = [], cutN = []; let ln = 0, lay = "", maxS = 0, maxF = 0, refF = 0;   // refF - скорость самого сильного реза                // мощность каждого отрезка реза - слабые (гравировка, заливка) рисуем бледнее
+  const LNS = text.split("\n");
+  for (let li = 0; li < LNS.length; li++) { let raw = LNS[li]; ln = li;
     const lm = raw.match(/^[ \t]*;[ \t]*Layer[ \t]+(.+?)[ \t]*\r?$/i); if (lm) { lay = lm[1]; continue; }   // слой LightBurn - для цвета на поле
     raw = raw.replace(/\(.*?\)/g, "").replace(/;.*/, "").trim().toUpperCase();
     if (!raw || raw[0] === "$" || raw[0] === "%") continue;
@@ -1062,7 +1133,7 @@ function parseGcode(text){
   }
   if (!cut.length) for (let i = 0; i < mv.length; i += 2) grow(mv[i], mv[i + 1]);
   if (!cut.length) { tailMv = mv.length; tailPts = pts.length; }
-  return {cut, cutS, cutL, maxS, maxF, refF, mv, pts, start, tailMv, tailPts, sec, box: isFinite(B.minx) ? B : null};
+  return {cut, cutS, cutL, cutN, maxS, maxF, refF, mv, pts, start, tailMv, tailPts, sec, box: isFinite(B.minx) ? B : null};
 }
 /* копии рисунка сеткой nx × ny с промежутком gap (мм) - для поля */
 function arrayData(d, nx, ny, gap, fb){
@@ -1217,17 +1288,19 @@ let lp = [];                                          // слои файла: [{
 let spdUnit = "min"; try { spdUnit = localStorage.getItem("pultSpdUnit") || "min"; } catch(e) {}
 const arr = {nx:1, ny:1, gap:5};                     // копии рисунка
 /* рисунок для поля: копия с настройками; без изменений - тот же разбор, что и файл (экономия памяти на больших файлах) */
-function rawData(){ const t = prepText(layerText(view.text)); return t === view.text && view.orig ? view.orig : parseGcode(t); }
+function rawData(){ const t0 = objMoved() ? objMoveGcode(view.text) : view.text, t = prepText(layerText(t0));   // контуры сдвинуты - сперва их
+  view.full0 = t0 !== view.text && layersOff() ? parseGcode(t0) : null;
+  return t === view.text && view.orig ? view.orig : parseGcode(t); }
 function updRot(){
   const r = view.raw;
   $("#rotval").textContent = view.rot + "°"; $("#rotrange").value = view.rot;
   $("#cpval").textContent = arr.nx * arr.ny > 1 ? arr.nx + " × " + arr.ny + " = " + arr.nx * arr.ny + " шт" : "1 шт";
   $("#cpnx").textContent = arr.nx; $("#cpny").textContent = arr.ny;
   if (!r) { view.data = view.one = null; $("#timeinfo").textContent = "⏱ —"; return; }
-  const lo = layersOff(), b = (lo && view.orig && view.orig.box) || r.box;           // центр поворота - по всему рисунку (все слои)
+  const lo = layersOff(), b = (view.orig && view.orig.box) || r.box;           // центр поворота - по всему рисунку (все слои)
   view.pivot = b ? {x: (b.minx + b.maxx) / 2, y: (b.miny + b.maxy) / 2} : {x: 0, y: 0};
   view.one = rotateData(r, view.rot, view.pivot.x, view.pivot.y);      // одна копия (после поворота)
-  view.fullBox = lo && view.orig ? rotateData(view.orig, view.rot, view.pivot.x, view.pivot.y).box : view.one.box;   // шаг копий - по всему рисунку
+  view.fullBox = lo && view.orig ? rotateData(view.full0 || view.orig, view.rot, view.pivot.x, view.pivot.y).box : view.one.box;   // шаг копий - по всему рисунку
   view.data = arrayData(view.one, arr.nx, arr.ny, arr.gap, view.fullBox);
   $("#timeinfo").textContent = view.data.sec ? "⏱ ≈ " + fmtTime(view.data.sec) + (view.file ? "   ·   " + view.file.replace(/^.*\//, "") : "") : "⏱ —";
 }
@@ -1286,6 +1359,8 @@ function drawRuler(g, dark){                          // линейка с ци�
   axis(pick(22), vy, vy + (ch - RB) / k, BED.h, (v, major) => { const y = Math.round(Y(v)) + .5; if (y > ch - RB) return;
     g.moveTo(RL, y); g.lineTo(RL - (major ? 6 : 3), y); if (major) g.fillText(String(v), RL - 7, Math.max(6, y)); });
   g.stroke(); g.textAlign = "left"; g.textBaseline = "alphabetic";
+  g.font = "bold 14px system-ui,sans-serif"; g.fillStyle = dark ? "#e6edf3" : "#2b2a26";      // оси
+  g.fillText("X →", cw - 34, ch - RB - 6); g.fillText("Y ↑", RL + 5, 16);
 }
 function isDark(){ const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); }
 function renderBase(){
@@ -1337,6 +1412,19 @@ function renderBase(){
         g.lineTo(bx, by); lx = bx; ly = by; ops++; }
       g.stroke(); });
     g.globalAlpha = 1;
+    drawAlign(g);
+    const s0 = startSeg();
+    if (s0 > 0) {                                                // «начать с места»: пропускаемое - серым, старт - зелёный кружок
+      g.strokeStyle = dark ? "rgba(150,160,175,.95)" : "rgba(160,155,145,.95)"; g.lineWidth = zoom > 3 ? 3 : 2.4; g.beginPath();
+      let lx = -1e9, ly = -1e9;
+      for (let j = 0; j < s0; j++) { const i = j * 4, ax = X(d.cut[i] + o.x), ay = Y(d.cut[i + 1] + o.y), bx = X(d.cut[i + 2] + o.x), by = Y(d.cut[i + 3] + o.y);
+        if (Math.abs(ax - lx) > 0.5 || Math.abs(ay - ly) > 0.5) g.moveTo(ax, ay);
+        g.lineTo(bx, by); lx = bx; ly = by; }
+      g.stroke();
+      const sx = X(d.cut[s0 * 4] + o.x), sy = Y(d.cut[s0 * 4 + 1] + o.y);
+      g.fillStyle = "#138a3e"; g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(sx, sy, 7, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.font = "bold 13px system-ui,sans-serif"; g.fillText("старт", sx > cw - 60 ? sx - 50 : sx + 10, sy < 18 ? sy + 18 : sy - 9);
+    }
     if (d.box) {
       const b = d.box, bad = outOfBed(b, o), a = anchorPt(b);
       g.setLineDash([6, 4]); g.strokeStyle = bad ? "#d42020" : "#e08a00"; g.lineWidth = 1.5;
@@ -1365,7 +1453,7 @@ function trackCut(name){
     if (dd < bd - 1e-6) { bd = dd; best = j; }   // самый близкий; при равенстве - более ранний
     len += Math.hypot(c[k + 2] - c[k], c[k + 3] - c[k + 1]);
   }
-  if (best >= 0) trk.i = best;
+  if (best >= 0) { trk.i = best; try { localStorage.setItem("pultLastCut", JSON.stringify({file: view.file, n: c.length, i: best})); } catch(e) {} }
 }
 function drawHead(){
   if (!cw) return;
@@ -1410,12 +1498,12 @@ async function loadPreview(full){
   view.file = full; $("#viewtitle").textContent = "Загружаю " + full + "…";
   try {
     const text = DEMO ? demo.text(full) : await (await fetch("/sd" + encodeURI(full))).text();
-    goPt = null; runTarget = ""; trk = {i: -1, t: 0}; $("#offx").value = 0; $("#offy").value = 0; view.text = text; view.layers = layerList(text).map((name, idx) => ({name, on: true, idx})); renderLayers();
+    goPt = null; runTarget = ""; trk = {i: -1, t: 0}; $("#offx").value = 0; $("#offy").value = 0; alignReset(); startF = 0; view.text = text; view.layers = layerList(text).map((name, idx) => ({name, on: true, idx})); renderLayers();
     lp = layerParams(text); renderCut();                // скорость и мощность слоёв - как в файле
     view.orig = parseGcode(text); view.raw = rawData(); view.rot = 0; cutInfo(); arr.nx = arr.ny = 1; updRot();
     $("#viewtitle").textContent = "Поле - " + full.replace(/^.*\//, ""); $("#clearview").style.display = "";
   } catch(e) { view.data = null; view.raw = null; view.orig = null; view.layers = []; renderLayers(); lp = []; renderCut(); cutInfo(); alertBox("Не удалось прочитать " + full + " (во время работы чтение недоступно)."); }
-  renderBase(); $$("#files .row").forEach(r => r.classList.toggle("cur", r.firstChild.textContent === "📄 " + full.replace(/^.*\//, "")));
+  renderBase(); alignInfo(); updStart(); $$("#files .row").forEach(r => r.classList.toggle("cur", r.firstChild.textContent === "📄 " + full.replace(/^.*\//, "")));
 }
 /* поставить точку привязки рисунка в точку станка (мм) */
 function placeAt(mx, my){
@@ -1426,7 +1514,7 @@ function placeAt(mx, my){
 /* касания: один палец - поставить рисунок, два пальца - масштаб и сдвиг */
 const pts = new Map(); let pinch = null, tapStart = null, fdrag = null, dragRaf = 0;
 /* перетаскивание рисунка: палец прижат и ведёт - рисунок едет за ним (как мышью); только когда «📌» отжат */
-function canDrag(){ return !running && view.data && view.data.box && !drawLock && !goHere && !pickPark && !$("#gotap").checked; }
+function canDrag(){ return !running && view.data && view.data.box && !drawLock && !goHere && !pickPark && !alignPick && !$("#gotap").checked; }
 cv.addEventListener("pointerdown", e => {
   if (document.body.classList.contains("editing")) return;
   cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x: e.offsetX, y: e.offsetY});
@@ -1460,7 +1548,8 @@ function endPtr(e){
   if (pts.size < 2) pinch = null;
   if (running) tapStart = null;                       // во время резки касание поля ничего не делает (только масштаб)
   if (tapStart && pts.size === 0 && Date.now() - tapStart.t < 600) { const m = toMM(tapStart.x, tapStart.y);
-    if (pickPark) { parkPt = {x: Math.max(0, Math.min(BED.w, m.x)), y: Math.max(0, Math.min(BED.h, m.y))};   // режим точки: каждое касание - точка, рисунок не трогаем
+    if (alignPick) alignTap(m);
+    else if (pickPark) { parkPt = {x: Math.max(0, Math.min(BED.w, m.x)), y: Math.max(0, Math.min(BED.h, m.y))};   // режим точки: каждое касание - точка, рисунок не трогаем
       try { localStorage.setItem("pultParkPt", JSON.stringify(parkPt)); } catch(_) {}
       parkInfo(); renderBase(); }
     else if (goHere) { if ($("#gotap").checked && view.data) { const q = nearestCut(m.x, m.y); if (q) goTo(q.x, q.y); else alertBox("Рядом нет линий чертежа - коснитесь ближе к линии."); } else goMachine(m.x, m.y); }   // «Ехать сюда»: рисунок не трогаем
@@ -1504,9 +1593,9 @@ $("#zoomhead").onclick = () => {
   headZoomUi(); renderBase(); };
 headZoomUi();
 $("#clearview").onclick = () => {                     // убрать чертёж с поля (файл на флешке остаётся)
-  goPt = null; runTarget = ""; trk = {i: -1, t: 0}; view.file = ""; view.text = ""; view.raw = null; view.orig = null; view.layers = []; renderLayers(); lp = []; renderCut(); view.rot = 0; arr.nx = arr.ny = 1; updRot();
+  goPt = null; runTarget = ""; trk = {i: -1, t: 0}; alignReset(); startF = 0; view.file = ""; view.text = ""; view.raw = null; view.orig = null; view.layers = []; renderLayers(); lp = []; renderCut(); view.rot = 0; arr.nx = arr.ny = 1; updRot();
   $("#viewtitle").textContent = "Поле " + BED.w + " × " + BED.h + " - файл не выбран"; $("#clearview").style.display = "none";
-  $$("#files .row").forEach(r => r.classList.remove("cur")); cutInfo(); renderBase();
+  $$("#files .row").forEach(r => r.classList.remove("cur")); cutInfo(); renderBase(); updStart();
 };
 /* к точкам чертежа: лазер едет туда, где должен лежать предмет */
 let goPt = null;
@@ -1592,6 +1681,243 @@ $("#frame").onclick = () => {
   ["M5", "G90", "G0 X" + f(b.minx) + " Y" + f(b.miny), "M3 S" + power,                       // слабый луч наведения - видно контур на материале
    "G1 X" + f(b.maxx) + " Y" + f(b.miny) + " F3000", "G1 X" + f(b.maxx) + " Y" + f(b.maxy), "G1 X" + f(b.minx) + " Y" + f(b.maxy), "G1 X" + f(b.minx) + " Y" + f(b.miny), ...BEAMOFF].forEach(send);
 };
+/* ---------- выравнивание: рисунок по столу; контуры между собой ---------- */
+var alignPick = false, alignHist = [];
+function alignReset(){ view.objs = null; view.full0 = null; alignHist = []; if (alignPick) setAlignPick(false); alignInfo(); }
+function objMoved(){ return !!(view.objs && view.objs.shift.some(s => s && (Math.abs(s.x) > 1e-6 || Math.abs(s.y) > 1e-6))); }
+/* контуры файла: куски реза без переездов; куски ближе ~1 мм друг к другу (заливка, части одной фигуры) - один контур */
+function findObjs(){
+  const d = view.orig; if (!d || !d.cut.length || !d.cutN) return null;
+  const c = d.cut, N = c.length / 4, piece = new Int32Array(N); let np = 0, len = 0;
+  for (let j = 0; j < N; j++) { const k = j * 4;
+    if (j && (Math.abs(c[k] - c[k - 2]) > 1e-4 || Math.abs(c[k + 1] - c[k - 1]) > 1e-4)) np++;
+    piece[j] = np; len += Math.hypot(c[k + 2] - c[k], c[k + 3] - c[k + 1]); }
+  np++;
+  const par = new Int32Array(np); for (let i = 0; i < np; i++) par[i] = i;
+  const root = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+  const cs = Math.max(0.5, len / 3e6), st = cs * 0.7, cell = new Map();        // клетка 0,5 мм (на огромных файлах крупнее); соседние клетки - тоже вместе
+  for (let j = 0; j < N; j++) { const k = j * 4, x1 = c[k], y1 = c[k + 1], dx = c[k + 2] - x1, dy = c[k + 3] - y1, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / st)), p = piece[j];
+    let last = NaN;
+    for (let i = 0; i <= n; i++) { const key = (Math.floor((x1 + dx * i / n) / cs) + 30000) * 70000 + Math.floor((y1 + dy * i / n) / cs) + 30000;
+      if (key === last) continue; last = key;
+      const q = cell.get(key); if (q === undefined) cell.set(key, p); else { const a = root(q), b = root(p); if (a !== b) par[a] = b; } } }
+  cell.forEach((p, key) => { for (const dk of [1, 70000, 70001, 69999]) { const q = cell.get(key + dk); if (q !== undefined) { const a = root(q), b = root(p); if (a !== b) par[a] = b; } } });
+  const id = new Map(), segObj = new Int32Array(N);
+  for (let j = 0; j < N; j++) { const r = root(piece[j]); let v = id.get(r); if (v === undefined) { v = id.size; id.set(r, v); } segObj[j] = v; }
+  const L = view.text.split("\n").length, lineObj = new Int32Array(L).fill(-1);
+  for (let j = 0; j < N; j++) lineObj[d.cutN[j]] = segObj[j];
+  for (let i = L - 1, nx = -1; i >= 0; i--) { if (lineObj[i] >= 0) nx = lineObj[i]; else lineObj[i] = nx; }   // переезд - к контуру, куда едет
+  return {n: id.size, segObj, lineObj, shift: new Array(id.size).fill(null), sel: []};
+}
+function ensureObjs(){
+  if (!view.orig || !view.orig.cut.length) { alertBox("Сначала выберите файл (нажмите на его имя в списке)."); return null; }
+  if (!view.objs) { view.objs = findObjs(); if (view.objs) log("[контуров в файле: " + view.objs.n + "]"); }
+  return view.objs;
+}
+/* сдвиг контуров в G-code: абсолютные X/Y + сдвиг своего контура; в относительных (G91) - вставляется переезд на разницу */
+function objMoveGcode(text){
+  const ob = view.objs, LO = ob.lineObj, SH = ob.shift, Z = {x: 0, y: 0}, f = v => (Math.round(v * 10000) / 10000).toString();
+  let abs = true, k = 1, mode = 0, x = NaN, y = NaN, cx = 0, cy = 0;
+  const lines = text.split("\n"), out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i], cm = line.search(/[;(]/), code = cm >= 0 ? line.slice(0, cm) : line, tl = cm >= 0 ? line.slice(cm) : "";
+    const U = code.toUpperCase(), T = U.trim();
+    if (!T || T[0] === "$" || T[0] === "%") { out.push(line); continue; }
+    const w = {}, re = /([A-Z])\s*([-+]?\d*\.?\d+)/g; let m, gm = -1, special = false, g53 = false;
+    while ((m = re.exec(U))) { const L = m[1], v = parseFloat(m[2]);
+      if (L === "G") { if (v === 90) abs = true; else if (v === 91) abs = false; else if (v === 20) k = 25.4; else if (v === 21) k = 1;
+        else if (v >= 0 && v <= 3 && v === Math.floor(v)) gm = v; else if (v === 53) g53 = true; else if (v === 10 || v === 28 || v === 30 || v === 92) special = true; }
+      else if (L === "X" || L === "Y") w[L] = v; }
+    const pm = mode; if (gm >= 0) mode = gm;
+    if (!("X" in w) && !("Y" in w) || special) { out.push(line); continue; }
+    if (g53) { out.push(line); if ("X" in w) x = w.X * k; if ("Y" in w) y = w.Y * k; cx = 0; cy = 0; continue; }
+    const nx = "X" in w ? (abs ? w.X * k : (isNaN(x) ? 0 : x) + w.X * k) : x, ny = "Y" in w ? (abs ? w.Y * k : (isNaN(y) ? 0 : y) + w.Y * k) : y;
+    const o = LO[i], s = o >= 0 && SH[o] ? SH[o] : Z, same = Math.abs(s.x - cx) < 1e-9 && Math.abs(s.y - cy) < 1e-9;
+    if (abs) {
+      if (same || isNaN(nx) || isNaN(ny)) out.push(code.replace(/([XY])\s*([-+]?\d*\.?\d+)/gi, (m0, L, v) => L.toUpperCase() + f(parseFloat(v) + (L.toUpperCase() === "X" ? s.x : s.y) / k)) + tl);
+      else out.push(code.replace(/[XY]\s*[-+]?\d*\.?\d+/gi, "").replace(/\s+$/, "") + " X" + f((nx + s.x) / k) + " Y" + f((ny + s.y) / k) + (tl ? " " + tl : ""));
+    } else if (!same) { out.push("G0 X" + f((s.x - cx) / k) + " Y" + f((s.y - cy) / k) + " ; pult: contour move"); out.push((gm >= 0 ? "" : "G" + pm + " ") + line); }
+    else out.push(line);
+    cx = s.x; cy = s.y; x = nx; y = ny;
+  }
+  return out.join("\n");
+}
+function layerOn(){ if (view.layers.length < 2) return () => true; const off = new Set(view.layers.filter(l => !l.on).map(l => l.name)); return n => !off.has(n); }
+/* габариты контуров на поле (координаты стола, первая копия, с поворотом и сдвигом) */
+function objGeo(){
+  const ob = view.objs, d = view.orig, c = d.cut, N = c.length / 4, o = getOff(), a = view.rot * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), pv = view.pivot, on = layerOn();
+  const B = new Array(ob.n).fill(null);
+  for (let j = 0; j < N; j++) { if (d.cutL && !on(d.cutL[j])) continue;
+    const id = ob.segObj[j], s = ob.shift[id] || {x: 0, y: 0}; let b = B[id];
+    if (!b) b = B[id] = {minx: Infinity, miny: Infinity, maxx: -Infinity, maxy: -Infinity};
+    for (let e = 0; e < 4; e += 2) { const [x, y] = rotPt(c[j * 4 + e] + s.x, c[j * 4 + e + 1] + s.y, pv.x, pv.y, co, si), px = x + o.x, py = y + o.y;
+      if (px < b.minx) b.minx = px; if (px > b.maxx) b.maxx = px; if (py < b.miny) b.miny = py; if (py > b.maxy) b.maxy = py; } }
+  return B;
+}
+function alignTap(m){
+  const ob = ensureObjs(); if (!ob || !view.one || !view.one.box) return;
+  const d = view.orig, c = d.cut, N = c.length / 4, o = getOff(), a = view.rot * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), pv = view.pivot, on = layerOn();
+  const fb = view.fullBox || view.one.box, ob1 = view.one.box, tol = 14 / K();
+  let best = -1, bd = tol;
+  for (const [ox, oy] of copyOffsets(arr.nx, arr.ny, fb.maxx - fb.minx + arr.gap, fb.maxy - fb.miny + arr.gap)) {
+    const tx = m.x - o.x - ox, ty = m.y - o.y - oy;
+    if (tx < ob1.minx - tol || tx > ob1.maxx + tol || ty < ob1.miny - tol || ty > ob1.maxy + tol) continue;
+    const [qx, qy] = rotPt(tx, ty, pv.x, pv.y, co, -si);         // назад в координаты файла
+    for (let j = 0; j < N; j++) { if (d.cutL && !on(d.cutL[j])) continue;
+      const id = ob.segObj[j], s = ob.shift[id] || {x: 0, y: 0}, k = j * 4, dd = segDist(qx - s.x, qy - s.y, c[k], c[k + 1], c[k + 2], c[k + 3]);
+      if (dd < bd) { bd = dd; best = id; } }
+  }
+  if (best < 0) { const el = $("#aligninfo"); el.textContent = "Рядом нет линий - коснитесь самой линии контура."; setTimeout(alignInfo, 2000); return; }
+  const i = ob.sel.indexOf(best); if (i >= 0) ob.sel.splice(i, 1); else ob.sel.push(best);
+  alignInfo(); renderBase();
+}
+function drawAlign(g){
+  const ob = view.objs; if (!ob || !(alignPick || ob.sel.length) || !view.orig) return;
+  const d = view.orig, c = d.cut, N = c.length / 4, o = getOff(), a = view.rot * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), pv = view.pivot, on = layerOn(), k = K();
+  const B = objGeo();
+  if (alignPick && ob.n <= 500) { g.setLineDash([2, 3]); g.strokeStyle = "rgba(130,130,150,.8)"; g.lineWidth = 1;
+    B.forEach((b, i) => { if (b && !ob.sel.includes(i)) g.strokeRect(X(b.minx) - 3, Y(b.maxy) - 3, (b.maxx - b.minx) * k + 6, (b.maxy - b.miny) * k + 6); }); g.setLineDash([]); }
+  if (!ob.sel.length) return;
+  const pos = new Map(ob.sel.map((id, i) => [id, i])), paths = ob.sel.map(() => new Path2D());
+  for (let j = 0; j < N; j++) { const i = pos.get(ob.segObj[j]); if (i === undefined || d.cutL && !on(d.cutL[j])) continue;
+    const s = ob.shift[ob.segObj[j]] || {x: 0, y: 0}, [x1, y1] = rotPt(c[j * 4] + s.x, c[j * 4 + 1] + s.y, pv.x, pv.y, co, si), [x2, y2] = rotPt(c[j * 4 + 2] + s.x, c[j * 4 + 3] + s.y, pv.x, pv.y, co, si);
+    paths[i].moveTo(X(x1 + o.x), Y(y1 + o.y)); paths[i].lineTo(X(x2 + o.x), Y(y2 + o.y)); }
+  ob.sel.forEach((id, i) => { const col = i ? "#e0389a" : "#138a3e", b = B[id]; g.strokeStyle = col; g.lineWidth = zoom > 3 ? 3 : 2.4; g.stroke(paths[i]);
+    if (!b) return; g.setLineDash([5, 3]); g.lineWidth = 1.2; g.strokeRect(X(b.minx) - 3, Y(b.maxy) - 3, (b.maxx - b.minx) * k + 6, (b.maxy - b.miny) * k + 6); g.setLineDash([]);
+    g.fillStyle = col; g.font = "bold 13px system-ui,sans-serif"; g.fillText(String(i + 1), X(b.minx) - 2, Y(b.maxy) - 6); });
+}
+function setAlignPick(on){
+  if (on && !ensureObjs()) on = false;
+  alignPick = on;
+  if (on) { if (goHere) { goHere = false; goM = null; goHereUi(); } if (pickPark) { pickPark = false; parkInfo(); } }
+  cv.style.outline = on ? "3px solid #3e63dd" : ""; cv.style.outlineOffset = on ? "2px" : "";
+  $("#alignpick").setAttribute("aria-pressed", on); alignInfo(); renderBase();
+}
+function alignInfo(){ const el = $("#aligninfo"); if (!el) return; const ob = view.objs, n = ob ? ob.sel.length : 0;
+  const pb = $("#alignpick"); pb.textContent = alignPick ? "✔ Выбор готов" : "👆 Выбрать контуры"; pb.classList.toggle("on", alignPick);
+  let t;
+  if (!view.data) t = "Сначала выберите файл - он появится на поле.";
+  else if (alignPick) t = "👆 Касайтесь линий на поле: 1-й контур - зелёный (стоит на месте), следующие - розовые (выравниваются к нему). Ещё касание - снять." + (ob ? " Контуров в файле: " + ob.n + ", выбрано: " + n + "." : "");
+  else if (n) t = "Выбрано контуров: " + n + ". «По столу» двигает выбранные; кнопки «Контуры между собой» - розовые к зелёному.";
+  else t = "«По столу» - весь рисунок в угол или центр стола. Контуры между собой: «👆 Выбрать контуры» и коснитесь их на поле.";
+  if (objMoved()) t += "\nКонтуры сдвинуты - резать будет копия файла _pult (оригинал не меняется).";
+  el.textContent = t; el.style.whiteSpace = "pre-line"; }
+function alignPush(){ alignHist.push({sh: view.objs ? view.objs.shift.map(s => s && {x: s.x, y: s.y}) : null, o: getOff()}); if (alignHist.length > 40) alignHist.shift(); }
+function alignApply(){ view.raw = rawData(); updRot(); cutInfo(); renderBase(); alignInfo(); }
+function alignShift(list, D){                           // D - сдвиг на поле (после поворота), в контур файла - обратным поворотом
+  const a = view.rot * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), fx = D.x * co + D.y * si, fy = -D.x * si + D.y * co;
+  list.forEach(id => { const s = view.objs.shift[id] || {x: 0, y: 0}; view.objs.shift[id] = {x: s.x + fx, y: s.y + fy}; });
+}
+function alignBusy(){ if (running) return true; if (!view.data || !view.data.box) { alertBox("Сначала выберите файл (нажмите на его имя в списке)."); return true; } return false; }
+let alignMg = 0; try { alignMg = Math.max(0, parseFloat(localStorage.getItem("pultAlignMg")) || 0); } catch(e) {}
+$("#alignmg").value = alignMg;
+$("#alignmg").addEventListener("input", e => { const v = parseFloat(e.target.value); alignMg = isNaN(v) ? 0 : Math.max(0, v); try { localStorage.setItem("pultAlignMg", alignMg); } catch(_) {} });
+$$("#alignbed [data-t]").forEach(b => b.onclick = () => {
+  if (alignBusy()) return;
+  const t = b.dataset.t, sel = view.objs && view.objs.sel.length ? view.objs.sel : null, mg = alignMg;
+  let G;
+  if (sel) { const B = objGeo(); G = null; sel.forEach(id => { const q = B[id]; if (!q) return;
+      G = G ? {minx: Math.min(G.minx, q.minx), miny: Math.min(G.miny, q.miny), maxx: Math.max(G.maxx, q.maxx), maxy: Math.max(G.maxy, q.maxy)} : {...q}; });
+    if (!G) return; }
+  else { const bx = view.data.box, o = getOff(); G = {minx: bx.minx + o.x, miny: bx.miny + o.y, maxx: bx.maxx + o.x, maxy: bx.maxy + o.y}; }
+  const D = {x: t[1] === "l" ? mg - G.minx : t[1] === "r" ? BED.w - mg - G.maxx : BED.w / 2 - (G.minx + G.maxx) / 2,
+             y: t[0] === "b" ? mg - G.miny : t[0] === "t" ? BED.h - mg - G.maxy : BED.h / 2 - (G.miny + G.maxy) / 2};
+  alignPush();
+  if (sel) alignShift(sel, D);
+  else { const o = getOff(); $("#offx").value = rnd(o.x + D.x); $("#offy").value = rnd(o.y + D.y); fieldsDirty = true; }
+  alignApply();
+  log("[выравнивание по столу: " + (sel ? "контуры " + sel.length + " шт" : "весь рисунок") + ", сдвиг X" + rnd(D.x) + " Y" + rnd(D.y) + " мм]");
+  if (view.data.box && outOfBed(view.data.box, getOff())) alertBox("Рисунок не помещается на столе - часть выходит за край.");
+});
+$$("#alignrel [data-al]").forEach(b => b.onclick = () => {
+  if (alignBusy()) return;
+  const ob = view.objs;
+  if (!ob || ob.sel.length < 2) { alertBox("Нажмите «👆 Выбрать контуры» и коснитесь на поле двух или больше контуров. Первый (зелёный) стоит на месте, остальные (розовые) выравниваются к нему."); return; }
+  const B = objGeo(), b0 = B[ob.sel[0]], k = b.dataset.al; if (!b0) return;
+  alignPush();
+  ob.sel.slice(1).forEach(id => { const q = B[id]; if (!q) return;
+    alignShift([id], {x: k === "l" ? b0.minx - q.minx : k === "r" ? b0.maxx - q.maxx : k === "cx" || k === "c" ? (b0.minx + b0.maxx - q.minx - q.maxx) / 2 : 0,
+                      y: k === "b" ? b0.miny - q.miny : k === "t" ? b0.maxy - q.maxy : k === "cy" || k === "c" ? (b0.miny + b0.maxy - q.miny - q.maxy) / 2 : 0}); });
+  alignApply(); log("[контуры выровнены: " + b.textContent + "]");
+  if (view.data.box && outOfBed(view.data.box, getOff())) alertBox("После выравнивания рисунок выходит за край стола.");
+});
+$("#alignpick").onclick = () => { if (running) return; setAlignPick(!alignPick); };
+$("#alignclr").onclick = () => { if (view.objs) view.objs.sel = []; alignInfo(); renderBase(); };
+$("#alignundo").onclick = () => { if (running) return; const h = alignHist.pop(); if (!h) { alertBox("Отменять нечего."); return; }
+  if (view.objs && h.sh) view.objs.shift = h.sh; $("#offx").value = rnd(h.o.x); $("#offy").value = rnd(h.o.y); fieldsDirty = true; alignApply(); };
+$("#alignorig").onclick = () => { if (running || !objMoved()) return; alignPush(); view.objs.shift = view.objs.shift.map(() => null); alignApply(); log("[контуры - как в файле]"); };
+{ const g0 = $("#gohere").onclick; $("#gohere").onclick = () => { if (alignPick) setAlignPick(false); g0(); }; }
+$$("#parkrow button").forEach(b => { const f0 = b.onclick; b.onclick = () => { if (alignPick && b.dataset.p === "point") setAlignPick(false); f0(); }; });
+alignInfo();
+
+/* ---------- начать с места; запуск из «Управления»; закрепить файл ---------- */
+var startF = 0;                                          // доля длины реза, с которой начать (0 - с начала)
+function cumLen(d){ if (d._cum) return d._cum; const c = d.cut, n = c.length / 4, a = new Float64Array(n + 1);
+  for (let j = 0; j < n; j++) a[j + 1] = a[j] + Math.hypot(c[j * 4 + 2] - c[j * 4], c[j * 4 + 3] - c[j * 4 + 1]);
+  d._cum = a; return a; }
+function segAt(d, frac){ const a = cumLen(d), n = a.length - 1, L = a[n] * frac; let lo = 0, hi = n - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (a[m + 1] <= L) lo = m + 1; else hi = m; } return lo; }   // отрезок, на котором эта длина
+function startSeg(){ const d = view.data; return startF > 0 && d && d.cut && d.cut.length ? segAt(d, startF) : 0; }
+/* копия файла, начинающаяся с места: режимы (единицы, G90/G91, M3/M4, обдув, F, S) - как были в файле к этой строке; переезд туда с выключенным лучом */
+function startGcode(text, frac){
+  const d = parseGcode(text); if (!d.cut.length || !d.cutN) return null;
+  let j = segAt(d, frac); const L = d.cutN[j]; while (j > 0 && d.cutN[j - 1] === L) j--;
+  const sx = d.cut[j * 4], sy = d.cut[j * 4 + 1], lines = text.split("\n");
+  let abs = true, k = 1, mode = 0, sp = null, cool = null, F = null, S = null;
+  for (let i = 0; i < L; i++) {
+    const U = lines[i].replace(/\(.*?\)/g, "").replace(/;.*/, "").toUpperCase(); if (U.trim()[0] === "$") continue;
+    const re = /([A-Z])\s*([-+]?\d*\.?\d+)/g; let m;
+    while ((m = re.exec(U))) { const W = m[1], v = parseFloat(m[2]);
+      if (W === "G") { if (v === 90) abs = true; else if (v === 91) abs = false; else if (v === 20) k = 25.4; else if (v === 21) k = 1; else if (v >= 0 && v <= 3 && v === Math.floor(v)) mode = v; }
+      else if (W === "M") { if (v === 3 || v === 4 || v === 5) sp = "M" + v; else if (v === 7 || v === 8 || v === 9) cool = "M" + v; }
+      else if (W === "F") F = m[2]; else if (W === "S") S = m[2]; }
+  }
+  const f = v => (Math.round(v / k * 10000) / 10000).toString();
+  const out = ["; pult: start from " + (frac * 100).toFixed(1) + " %", k === 1 ? "G21" : "G20", "M5", "S0", "G90", "G0 X" + f(sx) + " Y" + f(sy)];
+  if (cool) out.push(cool); if (F != null) out.push("F" + F); if (S != null) out.push("S" + S); if (sp && sp !== "M5") out.push(sp); if (!abs) out.push("G91");
+  const first = lines[L], hasG = /G\s*0*[0-3](?![\d.])/i.test(first.replace(/[;(].*$/, ""));
+  out.push(hasG ? first : "G" + mode + " " + first);
+  return out.concat(lines.slice(L + 1)).join("\n");
+}
+function updStart(){
+  const d = view.data, ok = d && d.cut && d.cut.length;
+  if (!ok) startF = 0;
+  $("#strange").value = Math.round(startF * 1000);
+  $("#stval").textContent = startF > 0 ? (startF * 100).toFixed(1) + " % - пропустить ≈ " + Math.round(cumLen(d)[startSeg()]) + " мм реза" : "с начала";
+  $("#stval").style.color = startF > 0 ? "var(--amber)" : "";
+  $("#runname").textContent = view.file ? view.file.replace(/^.*\//, "") + (startF > 0 ? " · с " + (startF * 100).toFixed(1) + " %" : "") : "файл не выбран";
+  renderBase();
+}
+function setStart(fr){ if (running) return; if (!view.data || !view.data.cut || !view.data.cut.length) { alertBox("Сначала выберите файл (нажмите на его имя в списке)."); startF = 0; updStart(); return; }
+  startF = Math.max(0, Math.min(0.999, fr)); updStart(); }
+$("#sttoggle").onclick = () => { const b = $("#stbody"), open = b.hidden; b.hidden = !open;      // ползунок спрятан, пока не открыть - не сдвинуть случайно
+  $("#starrow").textContent = open ? "▴" : "▾"; $("#sttoggle").setAttribute("aria-expanded", open); };
+$("#strange").addEventListener("input", e => setStart(+e.target.value / 1000));
+$("#stminus").onclick = () => setStart(Math.round(startF * 1000 - 1) / 1000);
+$("#stplus").onclick = () => setStart(Math.round(startF * 1000 + 1) / 1000);
+$("#streset").onclick = () => setStart(0);
+$("#stlast").onclick = () => {
+  let s = null; try { s = JSON.parse(localStorage.getItem("pultLastCut")); } catch(e) {}
+  const d = view.data;
+  if (!s || !d || s.file !== view.file || s.n !== d.cut.length) { alertBox("Нет данных, где остановился этот файл с такими настройками. Поставьте место ползунком по полю."); return; }
+  const a = cumLen(d); setStart(a[Math.max(0, s.i)] / a[a.length - 1]);
+};
+$("#runbtn").onclick = () => { if (!view.file) { alertBox("Сначала выберите файл в «Файлах на флешке» - он появится на поле."); return; } runFile(view.file); };
+var fileLock = false; try { fileLock = localStorage.getItem("pultFileLock") === "1"; } catch(e) {}
+$("#beepon").checked = beepOn;
+$("#beepon").onchange = e => { beepOn = e.target.checked; try { localStorage.setItem("pultBeep", beepOn ? "1" : "0"); } catch(_) {} };
+$("#beepph").checked = beepPh;
+$("#beepph").onchange = e => { beepPh = e.target.checked; try { localStorage.setItem("pultBeepPhone", beepPh ? "1" : "0"); } catch(_) {} };
+function fileLockUi(){ const b = $("#filelock"); b.textContent = fileLock ? "🔒 Файл закреплён" : "🔓 Закрепить файл"; b.classList.toggle("on", fileLock); b.setAttribute("aria-pressed", fileLock); }
+$("#filelock").onclick = () => { fileLock = !fileLock; try { localStorage.setItem("pultFileLock", fileLock ? "1" : "0"); } catch(e) {} fileLockUi(); };
+fileLockUi();
+function pickFile(full){
+  if (fileLock && view.file && full !== view.file) { const b = $("#filelock"); b.classList.add("pending"); setTimeout(() => b.classList.remove("pending"), 900);
+    $("#uploadhint").textContent = "🔒 Файл закреплён - чтобы выбрать другой, нажмите «🔒 Файл закреплён»."; return; }
+  loadPreview(full);
+}
+updStart();
+
 new ResizeObserver(sizeCanvas).observe($("#cwrap"));
 
 /* ---------- настройки реза: скорость, мощность, отступ на луч ---------- */
@@ -1796,15 +2122,23 @@ function renderCut(){
   if (running) { $$(".lpunits [data-u]").forEach(b => b.classList.toggle("sel", b.dataset.u === spdUnit)); $("#lpreset").hidden = true; renderLive(box); return; }
   $$(".lpunits [data-u]").forEach(b => b.classList.toggle("sel", b.dataset.u === spdUnit));
   $("#lpreset").hidden = !lp.some(lpChg);
-  const dark = isDark();
-  lp.forEach(o => {
+  const dark = isDark(), multi = view.layers.length > 1;
+  if (multi) box.insertAdjacentHTML("beforeend", '<p class="hint" style="margin:6px 0 0">☑ - резать этот слой (цвет LightBurn), ▲▼ - порядок: режутся сверху вниз.</p>');
+  const rank = o => { const i = view.layers.findIndex(l => l.name === o.name); return i < 0 ? -1 : i; };
+  lp.slice().sort((a, b) => rank(a) - rank(b)).forEach(o => {
     const row = document.createElement("div"); row.className = "lprow" + (lpChg(o) ? " chg" : "");
-    const vl = view.layers.find(l => l.name === o.name); if (vl && !vl.on) row.classList.add("offl");
+    const li = multi ? view.layers.findIndex(l => l.name === o.name) : -1, vl = li >= 0 ? view.layers[li] : null; if (vl && !vl.on) row.classList.add("offl");
     const h = document.createElement("div"); h.className = "lphead";
+    if (vl) { const c = document.createElement("input"); c.type = "checkbox"; c.className = "lon"; c.checked = vl.on; c.setAttribute("aria-label", "Резать слой " + o.name);
+      c.onchange = () => { vl.on = c.checked; relayerAll(); }; h.appendChild(c); }
     if (o.name) { const d = document.createElement("span"); d.className = "lpdot"; d.style.background = layerColor(o.name, dark); h.appendChild(d); }
     const b = document.createElement("b"); b.textContent = lpLabel(o); h.appendChild(b);
     const fi = document.createElement("span"); fi.className = "lpfile"; fi.textContent = "в файле: " + spdTxt(o.f0) + " " + spdU() + " · " + rnd(o.s0 / 10) + " %"; h.appendChild(fi);
     if (lpChg(o)) { const r = document.createElement("button"); r.textContent = "↺"; r.setAttribute("aria-label", "Как в файле"); r.onclick = () => { o.f = o.f0; o.p = o.s0 / 10; onCut(); }; h.appendChild(r); }
+    if (vl) for (const [t, dir, lbl] of [["▲", -1, "Резать раньше"], ["▼", 1, "Резать позже"]]) {
+      const k = li + dir, mb = document.createElement("button"); mb.className = "lmv"; mb.textContent = t; mb.setAttribute("aria-label", lbl + ": " + o.name);
+      mb.disabled = k < 0 || k >= view.layers.length;
+      mb.onclick = () => { [view.layers[li], view.layers[k]] = [view.layers[k], view.layers[li]]; relayerAll(); }; h.appendChild(mb); }
     row.appendChild(h);
     const ctl = document.createElement("div"); ctl.className = "lpctl";
     const stepper = (label, val, chg, onSet, stepV) => {
@@ -1827,6 +2161,7 @@ function renderCut(){
     row.appendChild(ctl); box.appendChild(row);
   });
 }
+function relayerAll(){ if (view.text) { view.raw = rawData(); updRot(); cutInfo(); renderCut(); renderBase(); updStart(); } }
 function cutInfo(){
   const o = view.orig; let t = "";
   if (!o || !o.cut.length) t = "Выберите файл (нажмите на имя) - покажу скорость и мощность каждого слоя, как в LightBurn.";
