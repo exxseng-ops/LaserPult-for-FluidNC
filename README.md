@@ -20,13 +20,16 @@ The interface language is **Russian** (this guide explains every button in Engli
 ## What it can do
 
 - Field view of the whole work area with the drawing, zoom with two fingers, live laser head position.
-- Files on the SD card: upload from the phone, preview, **▶ Start**, progress and remaining time.
-- Before starting (the original file is never changed, a copy `<name>_pult.gcode` is written):
+- Files on the SD card: newest on top, preview, **▶ Start**, progress and remaining time, "lock file" so a stray tap does not open another one.
+- Before starting (the original file is never changed, a copy `/pult/<name>_pult.gcode` is written):
   - turn LightBurn layers on/off and change their order, per-layer speed and power;
   - rotate (90° / 15°), make copies in a grid, move the drawing with a finger;
   - anchor points (9 points of the drawing box), **"Laser to point"**, **"Drawing to laser"**, **frame** with a weak beam;
-  - where the head goes after the cut (as in file / table centre / stay / your own point).
+  - **align** contours: to the table (corners/centre with a margin) or to each other (edges, centres), with undo;
+  - where the head goes after the cut (as in file / table centre / stay / your own point);
+  - **start from a place**: a slider over the cut length, or "where it stopped" after a STOP.
 - During the cut: STOP / Pause / Resume, live speed and power correction, what is already cut is shown in orange.
+- 🔔 Signal when the cut is finished: the laser buzzer and/or the phone (sound + vibration) — while the pult is open.
 - Jog arrows (0.1 / 1 / 10 / 50 mm) that do not leave the table, homing, "release motors" to move the head by hand.
 - Laser "mark" (weak beam to see where the head is), measurements with the beam (save as SVG/DXF).
 - Panels can be reordered, hidden, coloured; layout is remembered on the phone.
@@ -97,7 +100,10 @@ in **demo mode** (simulated laser) — handy to try everything without a machine
 
 ## Step 5. SD card
 
-FAT32. Create folder **`laser`** (the pult lists and uploads G-code there) and **`zamery`** (measurements are saved there).
+FAT32. Create folder **`laser`** and put your G-code there. The pult creates **`zamery`** (measurements) and **`pult`**
+(the copies it cuts) by itself.
+
+To put files on the card: the FluidNC **WebUI** (`http://laser.local` → SD card → upload), or take the card out and use a card reader.
 
 ## Step 6. Phone
 
@@ -120,7 +126,7 @@ LightBurn can talk to FluidNC over the network (telnet port 23):
 2. Working area = your table, **origin front-left**, "auto-home on startup" — as you like.
 3. Device settings: **S-value max = 1000**.
 4. Use the network/USB connection for **framing and positioning**. For long cuts: **File → Save GCode**
-   (`.gcode`), upload it with the pult (**📂 Файлы → ⬆ Загрузить файл**) and start from the SD card.
+   (`.gcode`), put it on the SD card (WebUI or card reader, see Step 5) and start it from the pult.
    One file can hold several LightBurn layers (colours) — in the pult they can be switched on/off.
 
 ## Using the pult — buttons
@@ -131,10 +137,11 @@ LightBurn can talk to FluidNC over the network (telnet port 23):
 | **Поворот** (Rotate) | ↺ 90, ↺ 15, 0°, ↻ 15, ↻ 90 |
 | **Копии** (Copies) | − / + copies in X and rows in Y, gap |
 | **Точки привязки и рамка** (Anchor & frame) | 9 arrows choose the anchor point · ➜ Laser to point · ⌖ Drawing to laser (the drawing moves so that the chosen point is under the laser) · ⬚ Frame · 🔆 Mark |
+| **Выравнивание** (Align) | **По столу** (to table): 9 arrows, margin in mm · ↶ Undo · **Контуры между собой** (between contours): 👆 pick contours, then left/right/top/bottom edge, centres in a column/row, centre to centre · ↺ as in file |
 | **После реза** (After cut) | as in file / table centre / stay / 📍 own point |
-| **Управление** (Control) | ⏹ STOP · ⏸ Pause · ▶ Resume |
+| **Управление** (Control) | ⏹ STOP · ⏸ Pause · ▶ Resume · ▶ Start file · ⏭ Start from place (slider, from the beginning, where it stopped) · 🔔 signal on the laser / 📱 on the phone |
 | **Движение** (Jog) | step 0.1/1/10/50 mm, arrows; **⌖ menu**: 🏠 Homing · ⌖ to machine corner X0 Y0 · 🖐 Release motors (move head by hand; then do Homing) |
-| **Файлы** (Files) | 🔄 Refresh · ⬆ Upload · tap a file to show it on the field · ▶ Start · cut settings per layer (speed/power, mm/min or mm/s) |
+| **Файлы** (Files) | 🔄 Refresh · 🔓/🔒 Lock file · tap a file to show it on the field · ▶ Start · cut settings per layer (speed/power, mm/min or mm/s) |
 | **Замеры** (Measure) | move with the beam, record points, save SVG/DXF |
 | **Луч** (Beam) | mark power 0.5 / 1 / 3 % — tap: on, tap again: off (auto off after 2 min) |
 | **Настройки** (Settings) | table size; support the author |
