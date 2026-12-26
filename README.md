@@ -15,7 +15,9 @@ motion is smoother than streaming over a USB cable from a laptop.
 
 *The pult during a cut: the drawing with LightBurn layers (only the green layer is being cut), the red cross is the laser head.*
 
-The interface language is **Russian** (this guide explains every button in English).
+<p><img src="photos/pult-english.jpg" width="98%" alt="The pult in English: field, control and measuring panels"></p>
+
+The interface is in **English** (`1-board-pult/`). The same pult in Russian is in `1-board-pult-russian/`; the two photos above show the Russian one.
 
 ## What it can do
 
@@ -80,7 +82,7 @@ If your Wi-Fi is not available, the board falls back to its own access point `Fl
 
 ## Step 4. Put the pult on the board
 
-Files are in `1-board-pult/`. Upload to the board **flash** (WebUI → flash files), names exactly as here:
+Files are in `1-board-pult/` (English) or `1-board-pult-russian/` (Russian) — take one of them. Upload to the board **flash** (WebUI → flash files), names exactly as here:
 
 | File | What |
 |---|---|
@@ -109,14 +111,14 @@ To put files on the card: the FluidNC **WebUI** (`http://laser.local` → SD car
 
 - **Android:** install `3-android/LaserPult-1.0.apk` (allow installing from unknown sources). The app tries
   `laser.local`, `fluidnc.local`, `192.168.0.1`; if your board has another address — type it on the
-  "board does not answer" screen. The pult itself is updated on the board, the app does not need updates.
+  "board does not answer" screen (this one app screen is still in Russian: type the address into the field and press the lower button). The pult itself is updated on the board, the app does not need updates.
 - **iPhone / other:** open `http://laser.local/pult` in Safari → Share → **Add to Home Screen**.
 - The phone must be in the same Wi-Fi as the laser (mobile data off if it interferes).
 
 ## Step 7. First settings in the pult
 
-1. Panel **⚙ Настройки** (Settings, at the bottom): set your **table size X × Y** in mm → **Сохранить** (Save).
-2. Menu **⌖** in the middle of the arrows → **🏠 Хоминг** (Homing). The table limits of the arrows work only after homing.
+1. Panel **⚙ Settings** (at the bottom): set your **table size X × Y** in mm → **Save**.
+2. Menu **⌖** in the middle of the arrows → **🏠 Homing**. The table limits of the arrows work only after homing.
 
 ## Step 8. LightBurn over Wi-Fi (optional)
 
@@ -133,19 +135,19 @@ LightBurn can talk to FluidNC over the network (telnet port 23):
 
 | Panel | Buttons |
 |---|---|
-| **Поле** (Field) | 🔍 Zoom to head · 📌 Lock drawing (unlock to drag it with a finger) · 🎯 Pick point (tap the field — the head goes there) · ✖ Remove drawing · ⤢ Whole field |
-| **Поворот** (Rotate) | ↺ 90, ↺ 15, 0°, ↻ 15, ↻ 90 |
-| **Копии** (Copies) | − / + copies in X and rows in Y, gap |
-| **Точки привязки и рамка** (Anchor & frame) | 9 arrows choose the anchor point · ➜ Laser to point · ⌖ Drawing to laser (the drawing moves so that the chosen point is under the laser) · ⬚ Frame · 🔆 Mark |
-| **Выравнивание** (Align) | **По столу** (to table): 9 arrows, margin in mm · ↶ Undo · **Контуры между собой** (between contours): 👆 pick contours, then left/right/top/bottom edge, centres in a column/row, centre to centre · ↺ as in file |
-| **После реза** (After cut) | as in file / table centre / stay / 📍 own point |
-| **Управление** (Control) | ⏹ STOP · ⏸ Pause · ▶ Resume · ▶ Start file · ⏭ Start from place (slider, from the beginning, where it stopped) · 🔔 signal on the laser / 📱 on the phone |
-| **Движение** (Jog) | step 0.1/1/10/50 mm, arrows; **⌖ menu**: 🏠 Homing · ⌖ to machine corner X0 Y0 · 🖐 Release motors (move head by hand; then do Homing) |
-| **Файлы** (Files) | 🔄 Refresh · 🔓/🔒 Lock file · tap a file to show it on the field · ▶ Start · cut settings per layer (speed/power, mm/min or mm/s) |
-| **Замеры** (Measure) | move with the beam, record points, save SVG/DXF |
-| **Луч** (Beam) | mark power 0.5 / 1 / 3 % — tap: on, tap again: off (auto off after 2 min) |
-| **Настройки** (Settings) | table size; support the author |
-| **Терминал** | any FluidNC command (`$H`, `$X`, `?` …) |
+| **Field** (time and file name in the title) | 🔍 Zoom to head · 📌 Drawing locked (unlock to drag it with a finger) · 🎯 Pick point (tap the field — the head goes there) · ✖ Remove drawing · ⤢ Whole field |
+| **Rotate drawing** | ↺ 90, ↺ 15, 0°, ↻ 15, ↻ 90, slider |
+| **Copies** | − / + copies in X and rows in Y, gap |
+| **Anchor points and frame** | 9 arrows choose the anchor point · ➜ Laser to point · ⌖ Drawing to laser (the drawing moves so that the chosen point is under the laser) · ⬚ Frame · 🔆 Mark |
+| **Align** | **To the table**: 9 arrows, margin in mm · ↶ Undo · **Contours to each other**: 👆 Pick contours, then left/right/top/bottom edge, centers in a column/row, center to center · ↺ Contours - as in file |
+| **After the cut the head goes** | As in file / Table center / Stay / 📍 Own point |
+| **Control** | ⏹ STOP · ⏸ Pause · ▶ Resume · ▶ Start file · ⏭ Start from place (slider, from the beginning, where it stopped) · 🔔 signal on the laser / 📱 on the phone |
+| **Jog** | step 0.1/1/10/50 mm, arrows; **⌖ menu**: 🏠 Homing · ⌖ To machine corner X0 Y0 · 🖐 Release motors (move the head by hand; then do Homing) |
+| **Files on the SD card** | 🔄 Refresh · 🔓/🔒 Lock file · tap a file to show it on the field · ▶ Start · cut settings per layer (speed/power, mm/min or mm/s) · kerf offset |
+| **Measure** | move with the beam, record points, save SVG/DXF |
+| **Aiming beam** | mark power 0.5 / 1 / 3 % — tap: on, tap again: off (auto off after 2 min) |
+| **Settings** | table size; support the author |
+| **Terminal** | any FluidNC command (`$H`, `$X`, `?` …) |
 
 Top right: 🔒/🔓 — unlock to drag panels; ✏️ — hide buttons, colour panels.
 
