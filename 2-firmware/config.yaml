@@ -1,6 +1,6 @@
 # Example FluidNC config for MKS DLC32 v2.1 (diode laser, X/Y, limit switches at X min and Y min).
 # Tested with FluidNC v4.0.3 (esp32-wifi). CHANGE to your machine:
-#   max_travel_mm  - your working area (X width, Y depth). Set the same size in the pult: panel "Настройки".
+#   max_travel_mm  - your working area (X width, Y depth). Set the same size in the pult: panel "Settings".
 #   steps_per_mm   - 80 = 1.8° motor, 1/16 microstep, GT2 belt, 20-tooth pulley. Check yours (measure 200 mm move).
 #   direction_pin  - add/remove ":low" if an axis moves the wrong way.
 # Upload as "config.yaml" to the board flash (WebUI -> flash files) and restart the board.
