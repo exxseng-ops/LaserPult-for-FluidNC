@@ -1,6 +1,6 @@
 {
-  "name": "Пульт лазера",
-  "short_name": "Лазер",
+  "name": "Laser Pult",
+  "short_name": "Laser",
   "start_url": "/pult?app=1",
   "scope": "/",
   "display": "fullscreen",
